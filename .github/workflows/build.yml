@@ -1,46 +1,51 @@
-name: Build Notepad2 Release
+name: Build & Release Notepad2
 
 on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch:
 
 jobs:
   build:
     runs-on: windows-latest
+    strategy:
+      matrix:
+        config:
+          - { platform: Win32,  outdir: Release }
+          - { platform: x64,     outdir: x64/Release }
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+
+      - name: Rebuild
+        shell: cmd
+        run: msbuild Notepad2.sln /p:Configuration=Release /p:Platform=${{ matrix.config.platform }} /t:Rebuild /nologo
+
+      - name: Prepare dist
+        shell: cmd
+        run: mkdir dist && copy ${{ matrix.config.outdir }}\Notepad2.exe dist\Notepad2-${{ matrix.config.platform }}.exe
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
         with:
-          submodules: false
+          name: binaries
+          path: dist/*.exe
 
-      - name: Setup VC9 toolset
-        uses: ilammy/msvc-dev-cmd@v1
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
         with:
-          msvc-version: '9.0'
-          arch: amd64
+          name: binaries
+          path: ./artifacts
 
-      - name: Rebuild Release Win32
-        shell: cmd
-        run: msbuild Notepad2.vcproj /p:Configuration="Release|Win32" /t:Rebuild
-
-      - name: Rebuild Release x64
-        shell: cmd
-        run: msbuild Notepad2.vcproj /p:Configuration="Release|x64" /t:Rebuild
-
-      - name: Prepare zip archives
-        shell: cmd
-        run: |
-          mkdir dist
-          copy Release\Notepad2.exe dist\Notepad2-Win32.exe
-          copy x64\Release\Notepad2.exe dist\Notepad2-x64.exe
-
-      - name: Upload to GitHub Release
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/Notepad2-Win32.exe
-            dist/Notepad2-x64.exe
+            ./artifacts/*.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

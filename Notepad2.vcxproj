@@ -291,7 +291,7 @@
     <ClInclude Include="scintilla\src\XPM.h"/>
   </ItemGroup>
 
-  <!-- Manifest file (IDE propertyÒ³¿É¼û£¬²»±àÒë£¬½ö×÷ÎªÒýÓÃ) -->
+  <!-- Manifest file (IDE propertyé¡µå¯è§ï¼Œä¸ç¼–è¯‘ï¼Œä»…ä½œä¸ºå¼•ç”¨) -->
   <ItemGroup>
     <None Include="res\Notepad2.exe.manifest"/>
   </ItemGroup>
