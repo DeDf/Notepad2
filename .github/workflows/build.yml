@@ -1,37 +1,3 @@
-name: Build Notepad2 (Release x86/x64)
-
-on:
-  push:
-    branches: [ master, main ]
-  pull_request:
-    branches: [ master, main ]
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: windows-2022
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x86
-            msvc_arch: x86
-            outdir: Release
-            defines: _M_IX86
-          - arch: x64
-            msvc_arch: x64
-            outdir: x64\Release
-            defines: ""
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup MSVC environment (${{ matrix.arch }})
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: ${{ matrix.msvc_arch }}
-
       - name: Build Release (${{ matrix.arch }})
         shell: cmd
         run: |
@@ -67,19 +33,11 @@ jobs:
           )
 
           echo === Linking ===
-          link %LDFLAGS% "%OUTDIR%\*.obj" "%OUTDIR%\Notepad2.res" %LIBS% || exit /b 1
-
-          echo === Embedding manifest ===
           if exist "res\Notepad2.exe.manifest" (
-            mt.exe -nologo -manifest "res\Notepad2.exe.manifest" -outputresource:"%OUTDIR%\Notepad2.exe"#1 || exit /b 1
+            link %LDFLAGS% "%OUTDIR%\*.obj" "%OUTDIR%\Notepad2.res" "res\Notepad2.exe.manifest" %LIBS% || exit /b 1
+          ) else (
+            link %LDFLAGS% "%OUTDIR%\*.obj" "%OUTDIR%\Notepad2.res" %LIBS% || exit /b 1
           )
 
           echo === Done: %OUTDIR%\Notepad2.exe ===
           dir "%OUTDIR%\Notepad2.exe"
-
-      - name: Upload artifact (${{ matrix.arch }})
-        uses: actions/upload-artifact@v4
-        with:
-          name: Notepad2-Release-${{ matrix.arch }}
-          path: ${{ matrix.outdir }}\Notepad2.exe
-          if-no-files-found: error
