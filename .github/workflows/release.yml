@@ -33,7 +33,7 @@ jobs:
       - name: Prepare dist folder
         shell: cmd
         run: |
-          mkdir dist
+          if not exist dist mkdir dist
           copy ${{ matrix.config.outdir }}\Notepad2.exe dist\Notepad2-${{ matrix.config.platform }}.exe
 
       - name: Upload intermediate binaries
