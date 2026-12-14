@@ -1,9 +1,10 @@
-name: Build & Release Notepad2
-
+name: Build Notepad2 v142
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -11,41 +12,28 @@ jobs:
     strategy:
       matrix:
         config:
-          - { platform: Win32,  outdir: Release }
-          - { platform: x64,     outdir: x64/Release }
+          - { platform: Win32, outdir: Release }
+          - { platform: x64, outdir: x64/Release }
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source
+        uses: actions/checkout@v4
 
-      - name: Rebuild
+      - name: Initialize MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.config.platform == 'Win32' && 'amd64_x86' || 'amd64' }}
+
+      - name: Rebuild ${{ matrix.config.platform }} Release
         shell: cmd
-        run: msbuild Notepad2.sln /p:Configuration=Release /p:Platform=${{ matrix.config.platform }} /t:Rebuild /nologo
+        run: |
+          msbuild Notepad2.sln ^
+            /p:Configuration=Release ^
+            /p:Platform=${{ matrix.config.platform }} ^
+            /t:Rebuild ^
+            /nologo
 
-      - name: Prepare dist
-        shell: cmd
-        run: mkdir dist && copy ${{ matrix.config.outdir }}\Notepad2.exe dist\Notepad2-${{ matrix.config.platform }}.exe
-
-      - name: Upload build artifacts
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: binaries
-          path: dist/*.exe
-
-  release:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: binaries
-          path: ./artifacts
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            ./artifacts/*.exe
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: Notepad2-${{ matrix.config.platform }}
+          path: ${{ matrix.config.outdir }}/Notepad2.exe
