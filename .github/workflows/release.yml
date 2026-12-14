@@ -11,7 +11,7 @@ jobs:
       matrix:
         config:
           - { platform: Win32, outdir: Release }
-          - { platform: x64, outdir: x64/Release }
+          - { platform: x64, outdir: x64\Release }
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
