@@ -40,7 +40,7 @@ jobs:
         uses: actions/upload-artifact@v4
         id: build_artifact
         with:
-          name: release-bin
+          name: release-bin-${{ matrix.config.platform }}
           path: dist/*.exe
 
   release:
@@ -49,12 +49,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download compiled binaries
+      - name: Download all platform artifacts
         uses: actions/download-artifact@v4
         with:
-          name: release-bin
+          pattern: release-bin-*
           path: ./assets
 
+      - name: Flatten all exe into assets root
+        run: find ./assets -type f -name "*.exe" -exec mv {} ./assets/ \;
+        
       - name: Generate GitHub Release
         uses: softprops/action-gh-release@v2
         with:
