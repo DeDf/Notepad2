@@ -47,7 +47,7 @@ jobs:
           set CFLAGS=/nologo /O2 /GL /MT /W3 /EHsc /GF /Gy /Oy %INCLUDES% %DEFINES%
           set CXXFLAGS=%CFLAGS%
           set LDFLAGS=/nologo /LTCG /SUBSYSTEM:WINDOWS /OPT:REF /OPT:ICF /OUT:"%OUTDIR%\Notepad2.exe"
-          set LIBS=comctl32.lib shlwapi.lib imm32.lib
+          set LIBS=kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comctl32.lib shlwapi.lib imm32.lib
 
           echo === Compiling Scintilla ===
           for %%f in (scintilla\src\*.cxx scintilla\lexlib\*.cxx scintilla\lexers\*.cxx scintilla\win32\*.cxx) do (
@@ -60,7 +60,11 @@ jobs:
           )
 
           echo === Compiling resources ===
-          rc /nologo /fo "%OUTDIR%\Notepad2.res" src\Notepad2.rc || exit /b 1
+          if "${{ matrix.arch }}"=="x86" (
+            rc /nologo /d NDEBUG /d _M_IX86 /fo "%OUTDIR%\Notepad2.res" src\Notepad2.rc || exit /b 1
+          ) else (
+            rc /nologo /d NDEBUG /fo "%OUTDIR%\Notepad2.res" src\Notepad2.rc || exit /b 1
+          )
 
           echo === Linking ===
           link %LDFLAGS% "%OUTDIR%\*.obj" "%OUTDIR%\Notepad2.res" %LIBS% || exit /b 1
