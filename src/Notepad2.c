@@ -6007,7 +6007,6 @@ int CreateIniFileEx(LPCWSTR lpszIniFile) {
 
 void UpdateToolbar()
 {
-
   int i;
 
   if (!bShowToolbar)
@@ -6032,6 +6031,8 @@ void UpdateToolbar()
 
   CheckTool(IDT_VIEW_WORDWRAP,fWordWrap);
 
+  // bModified为TRUE(文档已修改)才启用保存按钮；文档干净则禁用，图标自动变灰
+  EnableTool(IDT_FILE_SAVE, bModified);
 }
 
 

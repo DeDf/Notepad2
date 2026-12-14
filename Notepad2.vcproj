@@ -79,6 +79,9 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
+				AdditionalManifestFiles="res\Notepad2.exe.manifest"
+    			GenerateManifest="true"
+    			EmbedManifest="true"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -163,6 +166,9 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
+				AdditionalManifestFiles="res\Notepad2.exe.manifest"
+    			GenerateManifest="true"
+    			EmbedManifest="true"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -245,6 +251,9 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
+				AdditionalManifestFiles="res\Notepad2.exe.manifest"
+    			GenerateManifest="true"
+    			EmbedManifest="true"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
@@ -330,6 +339,9 @@
 			/>
 			<Tool
 				Name="VCManifestTool"
+				AdditionalManifestFiles="res\Notepad2.exe.manifest"
+    			GenerateManifest="true"
+    			EmbedManifest="true"
 			/>
 			<Tool
 				Name="VCXDCMakeTool"
